@@ -172,6 +172,15 @@ done
 # 5) 스키마가 바뀌었으면 배포 DB에 migrate 실행(같은 이미지로 일회성 Job 또는 로컬에서 DATABASE_URL을 배포 DB로)
 ```
 
+**Supabase 보안 잠금 (2026-11-04)** — 앱은 `postgres`(RLS 우회) 역할로 직접 접속하고 Supabase REST(PostgREST)는 쓰지 않는다. 그래서 `public`의 모든 테이블은 RLS ON·정책 0개, `anon`·`authenticated`는 권한 0, 뷰는 `security_invoker = on`으로 둔다.
+- 새 테이블·뷰를 만든 migrate 뒤에는 배포 DB에 아래를 실행한다(안 하면 Supabase가 `rls_disabled_in_public`·`security_definer_view` 경고 메일을 보낸다).
+  ```sql
+  alter table public.<새 테이블> enable row level security;
+  alter view  public.<새 뷰> set (security_invoker = on);
+  ```
+- 기본 권한은 회수해 두었다(`alter default privileges … revoke all on tables from anon, authenticated`). 새 테이블에 anon 권한이 다시 붙지 않는지는 Supabase 대시보드 Advisors → Security에서 ERROR 0개로 확인한다.
+- 2026-11-04 적용: `user_preferences`·`sanity_runs` RLS ON, 뷰 4개(`v_fx_latest`·`v_latest_price`·`v_stock_metrics`·`v_stock_theme`) invoker 전환, anon·authenticated 권한 회수. 적용 뒤 advisor ERROR 0, API 200 확인.
+
 **2차 적용 기록 (2026-10-26)** — 로그인(#107)·테마 분류(#109)를 처음 배포할 때 한 일. 같은 상황(010 이하 DB)이면 이 순서를 따른다.
 1. 배포 DB에 `migrate 012_themes` → `migrate 011_auth` (**012가 먼저** — 05 8절, troubleshooting 3)
 2. 업종 코드 복사: 로컬 DB의 `stocks.ksic·sic·industry·industry_checked_at`(4,089행)을 CSV로 내보내 배포 DB에 시장+티커로 UPDATE → `benchmark --reselect`의 DART KSIC 수집(약 1시간)을 건너뜀
