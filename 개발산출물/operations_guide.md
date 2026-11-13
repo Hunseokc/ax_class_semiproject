@@ -1,5 +1,7 @@
 # 구축 및 운영 가이드
 
+> **[종결 2026-11-13]** 프로젝트가 종결되어 배포를 내렸다. Cloud Run 서비스 `stockmind`, Cloud Run Jobs 6개(refresh·benchmark·background·sanity·snapshot·probe), Cloud Scheduler 5개를 삭제했다. 이후 개발·실행은 로컬(Docker Compose)만 쓴다. 아래 "배포" 관련 절차(gcloud·Cloud Run·Scheduler)는 종결 전 기록이며 더 이상 실행하지 않는다. Artifact Registry 저장소·Secret Manager·Supabase DB는 삭제하지 않고 남겨 두었다.
+
 새 운영자가 프로젝트를 넘겨받았다고 가정하고 아래 세 가지를 설명한다.
 - 처음 서비스를 실행하는 방법
 - 정상 동작을 확인하는 방법

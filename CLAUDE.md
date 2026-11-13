@@ -55,4 +55,4 @@
 - 실행 `docker compose up -d --build` / 적재 `docker compose run --rm api python -m app.ingest <명령>` / 테스트 `docker compose run --rm api pytest -q`
 - 에러 응답은 `{"error": {"code", "message", "detail"}}`(`backend/app/core/errors.py`). 금액·비율은 `Decimal`. 조회 API는 DB 값만 읽고 외부 호출은 수집(`ingest`)에서만
 - 문서: 스키마 `개발산출물/05_ERD_및_DB설계서.md`, API `06_기능_API_정의서.md`, 매력도 `09_매력도_점수_정의서.md`(기준) + `매력도_검토/검토_장부.md`(결정)
-- 배포·운영: `개발산출물/operations_guide.md` ⑦. 대량 수집(재무 재수집·시가총액 순위·reselect)은 로컬에서 배포 DB로, 정해진 시각 Job만 클라우드
+- **프로젝트 종결(2026-11-13)**: Cloud Run·Jobs·Scheduler 삭제 완료. 배포하지 않고 로컬(Docker Compose)에서만 개발한다. 배포 관련 절차는 `operations_guide.md`의 옛 기록
